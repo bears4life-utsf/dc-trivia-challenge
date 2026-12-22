@@ -1,21 +1,20 @@
-# DC Trivia Challenge
+# Trivia Universe
 
-A responsive, comic-book-inspired trivia game built with HTML, CSS, and vanilla JavaScript. Questions are generated from live Superhero API data, and every correct answer unlocks a collectible character card.
+A phone-first trivia platform with four independent modules: DC Comics, Marvel, Anime, and Video Games. The app is built with HTML, CSS, and vanilla JavaScript and can be hosted on GitHub Pages.
 
 ## Features
 
-- Difficulty levels: Easy, Medium, and Hard
-- Round lengths: 5, 10, or 20 questions
-- Dynamic multiple-choice questions generated from DC character data
-- Character card reveal with artwork, classification, and animated power stats
-- Streak bonuses, personal high score, and end-of-round summary
-- Persistent character collection with search, filters, and profile views
-- Local storage for scores, settings, and unlocks
-- Mobile-first layout for phones and desktop
+- Category homepage with high scores and collection progress
+- Shared game engine for scoring, streaks, collections, and results
+- DC character reveals preserved from the original game
+- Marvel, Anime, and Video Games modules with live data and local fallback banks
+- Independent scores, statistics, and collections for each category
+- Installable Progressive Web App with offline fallback
+- Existing DC progress is migrated automatically
 
 ## Run locally
 
-This project uses ES modules, so it should be served over HTTP rather than opened as a `file://` page.
+This project uses ES modules, so serve it over HTTP:
 
 ```bash
 python3 -m http.server 8080
@@ -23,53 +22,26 @@ python3 -m http.server 8080
 
 Then open [http://localhost:8080](http://localhost:8080).
 
-Any static server works, including:
-
-```bash
-npx serve .
-```
-
 ## Deploy to GitHub Pages
 
-1. Create a GitHub repository and push this project to the `main` branch.
-2. In the repository, open **Settings → Pages**.
-3. Set **Source** to **Deploy from a branch**.
-4. Choose the `main` branch and the `/ (root)` folder.
-5. Save, then wait for GitHub Pages to publish the site.
+1. Push the project to the `main` branch.
+2. Open **Settings → Pages**.
+3. Deploy from the `main` branch and `/ (root)` folder.
 
-The app uses relative file paths (`css/styles.css`, `js/app.js`, `assets/favicon.svg`), so it works from a project Pages URL such as `https://username.github.io/repository-name/`.
+All asset paths are relative, so the app works from a project URL such as `https://username.github.io/repository-name/`.
 
-## Data source
+## Data sources
 
-Character data comes from the open-source Superhero API:
+- DC and Marvel character data: [Superhero API](https://akabab.github.io/superhero-api/api/all.json)
+- Anime metadata: [Jikan API](https://api.jikan.moe/v4/top/anime)
+- Video game questions: [Open Trivia Database](https://opentdb.com/api.php?amount=20&category=15&type=multiple)
 
-- Dataset: [https://akabab.github.io/superhero-api/api/all.json](https://akabab.github.io/superhero-api/api/all.json)
-- Docs: [https://akabab.github.io/superhero-api/api/](https://akabab.github.io/superhero-api/api/)
+No API keys are required. IGDB is not enabled in this release and would need a serverless proxy later.
 
-No API key is required. The app fetches the dataset once, caches it in `localStorage`, and reuses that cache on later visits.
-
-The roster starts with characters whose `biography.publisher` is `DC Comics`. After inspecting the live API, a small number of well-known DC characters with corrupted publisher fields (including Superman, The Flash / Barry Allen, Nightwing, and Batgirl) are also included. A few non-DC records incorrectly tagged as DC Comics are excluded.
-
-## Project structure
-
-```text
-index.html
-css/styles.css
-js/app.js
-js/api.js
-js/questions.js
-js/game.js
-js/collection.js
-js/storage.js
-assets/
-README.md
-```
+Each new module includes a local fallback bank of more than 20 verified questions so a full round can still be played if an API is unavailable.
 
 ## Scoring
 
 - Correct answer: 100 points
-- Incorrect answer: 0 points
-- 3 correct answers in a row: 50 bonus points
-- 5 correct answers in a row: 100 bonus points
-- 10 correct answers in a row: 250 bonus points
-- An incorrect answer resets the streak
+- 3 / 5 / 10 answer streak: 50 / 100 / 250 bonus points
+- Incorrect answers reset the streak

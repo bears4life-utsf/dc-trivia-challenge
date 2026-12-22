@@ -1,0 +1,111 @@
+@media (max-width: 359px) {
+  .category-card {
+    padding: 10px;
+  }
+
+  .category-card strong {
+    font-size: 1.2rem;
+  }
+
+  .question-card h2 {
+    font-size: 1.4rem;
+  }
+
+  .hud-stat strong {
+    font-size: 1.05rem;
+  }
+
+  .answer-btn {
+    min-height: 52px;
+    padding: 8px 10px;
+  }
+}
+
+@media (max-height: 700px) {
+  .topbar {
+    margin-bottom: 8px;
+  }
+
+  .question-card {
+    padding: 12px;
+  }
+
+  .question-card h2 {
+    font-size: 1.35rem;
+    margin-bottom: 10px;
+  }
+
+  .answers {
+    gap: 8px;
+  }
+}
+
+@media (min-width: 768px) {
+  .app-shell {
+    max-width: 920px;
+    margin: 0 auto;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .category-grid {
+    gap: 14px;
+  }
+
+  .category-card {
+    min-height: 180px;
+  }
+
+  .collection-grid,
+  .unlock-gallery {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .setup-layout,
+  .results-layout {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-shell {
+    max-width: 1080px;
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .category-card {
+    min-height: 240px;
+  }
+
+  .collection-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .game-layout {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .sheet {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .sheet-card {
+    width: min(680px, 100%);
+    border-radius: 22px;
+    max-height: min(86dvh, 780px);
+  }
+}
+
+@media (min-width: 1440px) {
+  .app-shell {
+    max-width: 1180px;
+  }
+}

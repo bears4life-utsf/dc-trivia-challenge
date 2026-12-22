@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320">
+  <rect width="240" height="320" rx="24" fill="#0b1d12"/>
+  <path d="M78 86h84v28c0 28-18 50-42 50s-42-22-42-50V86Z" fill="#22C55E"/>
+  <rect x="108" y="164" width="24" height="28" fill="#86efac"/>
+  <rect x="86" y="192" width="68" height="16" rx="4" fill="#4ade80"/>
+  <text x="120" y="250" text-anchor="middle" fill="#fff" font-family="Arial" font-size="20">TROPHY</text>
+</svg>

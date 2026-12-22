@@ -1,0 +1,67 @@
+body[data-theme="home"],
+body[data-theme="stats"],
+body[data-theme="settings"],
+body[data-theme="collection"] {
+  --accent: #7dd3fc;
+}
+
+body[data-theme="dc"] {
+  --accent: #1877f2;
+  --bg: #07101d;
+  --card: #10203a;
+}
+
+body[data-theme="marvel"] {
+  --accent: #ed1d24;
+  --bg: #14090b;
+  --card: #241114;
+}
+
+body[data-theme="anime"] {
+  --accent: #a855f7;
+  --bg: #12091c;
+  --card: #221433;
+}
+
+body[data-theme="gaming"] {
+  --accent: #22c55e;
+  --bg: #07140d;
+  --card: #102016;
+}
+
+body[data-theme="dc"] .app-bg {
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(24, 119, 242, 0.28), transparent 50%),
+    radial-gradient(rgba(255, 255, 255, 0.04) 0.8px, transparent 0.9px);
+  background-size: auto, 9px 9px;
+}
+
+body[data-theme="marvel"] .app-bg {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(237, 29, 36, 0.28), transparent 46%),
+    repeating-linear-gradient(135deg, rgba(237, 29, 36, 0.05) 0 10px, transparent 10px 20px);
+}
+
+body[data-theme="anime"] .app-bg {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(168, 85, 247, 0.3), transparent 42%),
+    radial-gradient(ellipse at 90% 10%, rgba(56, 189, 248, 0.16), transparent 36%);
+}
+
+body[data-theme="gaming"] .app-bg {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(34, 197, 94, 0.24), transparent 48%),
+    linear-gradient(rgba(34, 197, 94, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 197, 94, 0.04) 1px, transparent 1px);
+  background-size: auto, 18px 18px, 18px 18px;
+}
+
+body[data-theme="home"] .app-bg,
+body[data-theme="stats"] .app-bg,
+body[data-theme="settings"] .app-bg,
+body[data-theme="collection"] .app-bg {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(125, 211, 252, 0.16), transparent 48%),
+    radial-gradient(rgba(255, 255, 255, 0.035) 0.8px, transparent 0.9px);
+  background-size: auto, 10px 10px;
+}

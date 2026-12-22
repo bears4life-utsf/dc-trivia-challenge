@@ -1,0 +1,4 @@
+{
+  "comment": "Optional local artwork overrides. Keys use moduleId:itemId, for example dc:70.",
+  "overrides": {}
+}

@@ -1,0 +1,112 @@
+:root {
+  --bg: #070b14;
+  --card: #121a2b;
+  --text: #ffffff;
+  --muted: #94a3b8;
+  --line: rgba(255, 255, 255, 0.1);
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #ffd43b;
+  --accent: #1877f2;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+  --radius: 18px;
+  --tap: 48px;
+  --answer: 56px;
+  --nav: 68px;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.app-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-shell,
+.bottom-nav,
+.modal,
+.sheet,
+.dialog {
+  position: relative;
+  z-index: 1;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(8px + var(--safe-top)) 12px calc(var(--nav) + 8px + var(--safe-bottom));
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body.is-playing .app-shell {
+  padding-bottom: calc(16px + var(--safe-bottom));
+}
+
+body.is-playing .bottom-nav {
+  display: none;
+}

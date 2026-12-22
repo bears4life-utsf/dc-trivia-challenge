@@ -1,5 +1,5 @@
-import { bindCharacterImage } from "./api.js";
-import { getCollection } from "./storage.js";
+import { getCollection, getRecentUnlocks } from "./storage.js";
+import { escapeHtml } from "./utils.js";
 
 const STAT_ORDER = [
   ["intelligence", "Intelligence"],
@@ -10,10 +10,57 @@ const STAT_ORDER = [
   ["combat", "Combat"],
 ];
 
-export function renderStatBars(container, character, animate = true) {
+export async function loadArtworkOverrides() {
+  try {
+    const response = await fetch("assets/user-artwork/mapping.json");
+    if (!response.ok) return {};
+    const payload = await response.json();
+    return payload.overrides || {};
+  } catch {
+    return {};
+  }
+}
+
+export function resolveImageSources(moduleId, item, overrides = {}) {
+  const override = overrides[`${moduleId}:${item.id}`];
+  if (override) return [override];
+  return [item.images?.lg, item.images?.md, item.images?.sm, item.image].filter(Boolean);
+}
+
+export function bindItemImage(img, fallbackEl, moduleId, item, overrides, altText) {
+  const sources = resolveImageSources(moduleId, item, overrides);
+  let index = 0;
+  img.alt = altText ?? item.displayName ?? "";
+  img.hidden = false;
+  if (fallbackEl) fallbackEl.hidden = true;
+
+  const showFallback = () => {
+    img.hidden = true;
+    if (fallbackEl) fallbackEl.hidden = false;
+  };
+
+  img.onerror = () => {
+    index += 1;
+    if (index < sources.length) img.src = sources[index];
+    else showFallback();
+  };
+
+  if (!sources.length) {
+    showFallback();
+    return;
+  }
+  img.loading = "lazy";
+  img.src = sources[0];
+}
+
+export function renderStatBars(container, item) {
+  if (!item?.powerstats) {
+    container.innerHTML = "";
+    return;
+  }
   container.innerHTML = "";
   STAT_ORDER.forEach(([key, label]) => {
-    const value = character.powerstats[key] || 0;
+    const value = Number(item.powerstats[key]) || 0;
     const row = document.createElement("div");
     row.className = "stat-row";
     row.innerHTML = `
@@ -23,98 +70,59 @@ export function renderStatBars(container, character, animate = true) {
     `;
     container.appendChild(row);
   });
-
   requestAnimationFrame(() => {
     container.querySelectorAll(".stat-fill").forEach((fill) => {
-      fill.style.width = animate ? `${fill.dataset.value}%` : `${fill.dataset.value}%`;
+      fill.style.width = `${fill.dataset.value}%`;
     });
   });
 }
 
-function bioEntries(character) {
-  return [
-    ["Real name", character.fullName],
-    ["Aliases", character.aliases.join(", ")],
-    ["Place of birth", character.placeOfBirth],
-    ["First appearance", character.firstAppearance],
-    ["Alignment", character.alignmentLabel],
-    ["Race", character.race],
-    ["Gender", character.gender],
-    ["Height", character.height?.label],
-    ["Weight", character.weight?.label],
-    ["Affiliation", character.groupAffiliation],
-  ].filter(([, value]) => value);
-}
-
-export function openProfile(character, elements) {
-  elements.modal.hidden = false;
-  elements.alignment.textContent = character.alignmentLabel;
-  elements.name.textContent = character.displayName;
-  elements.realname.textContent = character.fullName
-    ? `Real name: ${character.fullName}`
-    : "Real name not listed in the database";
-  bindCharacterImage(elements.image, elements.fallback, character, `${character.displayName} portrait`);
-  elements.bio.innerHTML = bioEntries(character)
-    .map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`)
-    .join("");
-  renderStatBars(elements.stats, character, true);
-  elements.close.focus();
-}
-
-export function closeProfile(elements) {
-  elements.modal.hidden = true;
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-export function renderCollection({
-  characters,
+export function renderCollectionGrid({
+  moduleId,
+  items,
   grid,
   countEl,
   percentEl,
   emptyEl,
   search,
   filter,
+  overrides,
   onOpen,
 }) {
-  const unlocked = new Set(getCollection());
+  const unlocked = new Set(getCollection(moduleId));
+  const recent = new Set(getRecentUnlocks(moduleId).map((entry) => String(entry.id)));
   const query = search.trim().toLowerCase();
-  const total = characters.length;
-  const unlockedCount = characters.filter((character) => unlocked.has(character.id)).length;
+  const total = items.length;
+  const unlockedCount = items.filter((item) => unlocked.has(String(item.id))).length;
   const percent = total ? Math.round((unlockedCount / total) * 100) : 0;
 
   countEl.textContent = `${unlockedCount} / ${total}`;
   percentEl.textContent = `${percent}% complete`;
 
-  const visible = characters.filter((character) => {
-    const isOpen = unlocked.has(character.id);
+  const visible = items.filter((item) => {
+    const isOpen = unlocked.has(String(item.id));
     if (query) {
       if (!isOpen) return false;
-      const haystack = `${character.displayName} ${character.name} ${character.fullName} ${character.aliases.join(" ")}`.toLowerCase();
+      const haystack = `${item.displayName} ${item.name || ""} ${item.fullName || ""} ${(item.aliases || []).join(" ")}`.toLowerCase();
       return haystack.includes(query);
     }
     if (filter === "all") return true;
-    return isOpen && character.alignment === filter;
+    if (filter === "good" || filter === "bad") return isOpen && item.alignment === filter;
+    return item.kind === filter || item.alignmentLabel?.toLowerCase() === filter;
   });
 
   grid.innerHTML = "";
   emptyEl.hidden = visible.length > 0;
 
-  visible.forEach((character) => {
-    const isOpen = unlocked.has(character.id);
+  visible.forEach((item) => {
+    const isOpen = unlocked.has(String(item.id));
     const card = document.createElement(isOpen ? "button" : "div");
-    card.className = `collect-card${isOpen ? "" : " is-locked"}`;
+    card.className = `collect-card${isOpen ? "" : " is-locked"}${recent.has(String(item.id)) ? " is-new" : ""}`;
     if (isOpen) {
       card.type = "button";
-      card.setAttribute("aria-label", `Open ${character.displayName} profile`);
+      card.setAttribute("aria-label", `Open ${item.displayName}`);
     } else {
-      card.setAttribute("aria-label", "Locked character");
+      card.setAttribute("aria-label", "Locked reward");
     }
 
     const art = document.createElement("div");
@@ -125,11 +133,8 @@ export function renderCollection({
     fallback.hidden = true;
     fallback.textContent = "Artwork unavailable";
     art.append(img, fallback);
-
-    if (isOpen) {
-      bindCharacterImage(img, fallback, character, `${character.displayName} portrait`);
-    } else {
-      bindCharacterImage(img, fallback, character, "");
+    bindItemImage(img, fallback, moduleId, item, overrides, isOpen ? `${item.displayName} artwork` : "");
+    if (!isOpen) {
       const mark = document.createElement("div");
       mark.className = "mystery-mark";
       mark.textContent = "?";
@@ -137,35 +142,40 @@ export function renderCollection({
     }
 
     const name = document.createElement("strong");
-    name.textContent = isOpen ? character.displayName : "Locked";
+    name.textContent = isOpen ? item.displayName : "Locked";
     const role = document.createElement("span");
     role.className = "collect-role";
-    role.textContent = isOpen ? character.alignmentLabel : "Answer correctly to unlock";
-
-    card.append(art, name, role);
-    if (isOpen) {
-      card.addEventListener("click", () => onOpen(character));
+    role.textContent = isOpen ? (item.alignmentLabel || "Unlocked") : "Answer correctly to unlock";
+    if (recent.has(String(item.id)) && isOpen) {
+      const badge = document.createElement("em");
+      badge.className = "new-badge";
+      badge.textContent = "New";
+      card.append(art, name, role, badge);
+    } else {
+      card.append(art, name, role);
     }
+    if (isOpen) card.addEventListener("click", () => onOpen(item));
     grid.appendChild(card);
   });
 }
 
-export function renderUnlockGallery(container, emptyEl, characters, unlockedIds) {
-  const unlocked = characters.filter((character) => unlockedIds.includes(character.id));
-  container.innerHTML = "";
-  emptyEl.hidden = unlocked.length > 0;
-  unlocked.forEach((character) => {
-    const card = document.createElement("figure");
-    card.className = "gallery-card";
-    const img = document.createElement("img");
-    const fallback = document.createElement("div");
-    fallback.className = "image-fallback";
-    fallback.hidden = true;
-    fallback.textContent = "Artwork unavailable";
-    const caption = document.createElement("span");
-    caption.textContent = character.displayName;
-    card.append(img, fallback, caption);
-    bindCharacterImage(img, fallback, character, `${character.displayName} portrait`);
-    container.appendChild(card);
-  });
+export function renderRewardDetail(item, elements, moduleId, overrides) {
+  elements.alignment.textContent = item.alignmentLabel || "Collectible";
+  elements.name.textContent = item.displayName;
+  elements.realname.textContent = item.fullName ? `Real name: ${item.fullName}` : (item.fact || "Collectible reward");
+  bindItemImage(elements.image, elements.fallback, moduleId, item, overrides, `${item.displayName} artwork`);
+  const rows = [
+    ["Real name", item.fullName],
+    ["Aliases", (item.aliases || []).join(", ")],
+    ["Place of birth", item.placeOfBirth],
+    ["First appearance", item.firstAppearance],
+    ["Year", item.year],
+    ["Episodes", item.episodes],
+    ["Studio", (item.studios || []).join(", ")],
+    ["Source", item.source],
+    ["Affiliation", item.groupAffiliation],
+    ["Fact", item.fact],
+  ].filter(([, value]) => value);
+  elements.bio.innerHTML = rows.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("");
+  renderStatBars(elements.stats, item);
 }

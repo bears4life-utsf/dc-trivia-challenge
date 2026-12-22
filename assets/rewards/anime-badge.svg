@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320">
+  <rect width="240" height="320" rx="24" fill="#221033"/>
+  <circle cx="120" cy="130" r="64" fill="#A855F7"/>
+  <path d="M78 150c20-46 64-46 84 0" stroke="#f0abfc" stroke-width="10" fill="none"/>
+  <circle cx="120" cy="118" r="16" fill="#38bdf8"/>
+  <text x="120" y="250" text-anchor="middle" fill="#fff" font-family="Arial" font-size="22">ANIME</text>
+</svg>
