@@ -1,4 +1,4 @@
-const CACHE_VERSION = "trivia-universe-v3";
+const CACHE_VERSION = "trivia-universe-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -18,6 +18,8 @@ const APP_SHELL = [
   "./js/router.js",
   "./js/registry.js",
   "./js/collection.js",
+  "./js/difficulty.js",
+  "./js/curated-quiz.js",
   "./assets/icons/logo.svg",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
@@ -33,6 +35,12 @@ const APP_SHELL = [
   "./data/marvel/fallback.js",
   "./data/anime/fallback.js",
   "./data/gaming/fallback.js",
+  "./data/dc/bank.js",
+  "./data/marvel/bank.js",
+  "./data/anime/bank.js",
+  "./data/gaming/bank.js",
+  "./data/anime/characters.js",
+  "./data/gaming/catalog.js",
   "./modules/dc/config.js",
   "./modules/dc/data.js",
   "./modules/dc/questions.js",

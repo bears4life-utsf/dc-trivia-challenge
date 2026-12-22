@@ -1,5 +1,6 @@
+import { GAMING_BANK } from "../../data/gaming/bank.js";
+import { buildCuratedQuiz } from "../../js/curated-quiz.js";
 import { gamingRewards } from "./data.js";
-import { generateGamingQuiz } from "./questions.js";
 
 const rewards = gamingRewards();
 
@@ -9,21 +10,24 @@ const gamingModule = {
   shortName: "Games",
   theme: "gaming",
   accent: "#22C55E",
-  attribution: "Live questions from the Open Trivia Database, with a local verified fallback bank. IGDB can be added later through a serverless proxy.",
+  attribution: "Video game artwork from Wikimedia Commons and Wikipedia, with a local verified question bank.",
   setupHelp: {
-    easy: "Classic titles, famous companies, and well-known consoles.",
-    medium: "Release years, developers, and gaming history.",
-    hard: "More specific dates, studios, and landmark releases.",
+    easy: "Famous games, companies, consoles, and characters casual players know.",
+    medium: "Regular-fan knowledge of popular games, studios, and platforms.",
+    hard: "Deeper gaming history, studios, and specialist release details.",
   },
   filters: [
     { id: "all", label: "All" },
-    { id: "trophy", label: "Trophies" },
+    { id: "game", label: "Games" },
   ],
   async load() {
     return rewards;
   },
   async generateQuiz({ difficulty, count }) {
-    return generateGamingQuiz({ difficulty, count });
+    return buildCuratedQuiz("gaming", GAMING_BANK, { difficulty, count });
+  },
+  getQuestionBank() {
+    return GAMING_BANK;
   },
   getCollectionItems() {
     return rewards;

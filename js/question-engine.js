@@ -20,7 +20,7 @@ export function materializeFallbackQuestion(entry) {
   ]);
   const question = {
     key: entry.id,
-    type: "fallback",
+    type: "curated",
     prompt: decodeHtml(entry.prompt),
     answers,
     correctIndex: answers.findIndex((answer) => answer.correct),
@@ -28,6 +28,10 @@ export function materializeFallbackQuestion(entry) {
     fact: decodeHtml(entry.fact || entry.explanation),
     rewardId: String(entry.rewardId),
     difficulty: entry.difficulty || "medium",
+    tier: Number(entry.tier) || 2,
+    veryEasy: Boolean(entry.veryEasy),
+    category: entry.category || "",
+    source: entry.source || "",
   };
   return validateQuestion(question) ? question : null;
 }

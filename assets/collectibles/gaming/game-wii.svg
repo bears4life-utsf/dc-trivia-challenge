@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320">
+  <rect width="240" height="320" fill="#102018"/>
+  <rect x="86" y="36" width="68" height="220" rx="10" fill="#f4f7fb"/>
+  <rect x="96" y="52" width="48" height="10" rx="3" fill="#d0d7e2"/>
+  <circle cx="120" cy="86" r="8" fill="#3b82f6"/>
+  <rect x="108" y="214" width="24" height="8" rx="2" fill="#94a3b8"/>
+  <text x="120" y="292" text-anchor="middle" fill="#e2e8f0" font-family="Arial" font-size="22">Wii</text>
+</svg>

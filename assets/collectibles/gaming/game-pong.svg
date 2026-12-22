@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320">
+  <rect width="240" height="320" fill="#050505"/>
+  <rect x="28" y="36" width="184" height="220" fill="#111"/>
+  <rect x="48" y="70" width="10" height="54" fill="#fff"/>
+  <rect x="182" y="150" width="10" height="54" fill="#fff"/>
+  <rect x="114" y="128" width="12" height="12" fill="#fff"/>
+  <rect x="118" y="48" width="4" height="196" fill="#fff" opacity="0.35"/>
+  <text x="120" y="292" text-anchor="middle" fill="#fff" font-family="Arial" font-size="22">PONG</text>
+</svg>

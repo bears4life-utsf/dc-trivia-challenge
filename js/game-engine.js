@@ -1,9 +1,10 @@
 import { scoreAnswer } from "./scoring.js";
 
-export function createGame({ moduleId, questions, difficulty, questionCount }) {
+export function createGame({ moduleId, questions, difficulty, questionCount, reserve = [] }) {
   return {
     moduleId,
     questions,
+    reserve,
     difficulty,
     questionCount,
     index: 0,
@@ -11,12 +12,14 @@ export function createGame({ moduleId, questions, difficulty, questionCount }) {
     correctCount: 0,
     streak: 0,
     longestStreak: 0,
+    consecutiveMisses: 0,
     unlockedThisGame: [],
     newlyUnlocked: [],
     answered: false,
     selectedIndex: null,
     lastResult: null,
     startedAt: Date.now(),
+    questionStartedAt: Date.now(),
   };
 }
 
@@ -36,8 +39,10 @@ export function answerQuestion(game, selectedIndex) {
     game.correctCount += 1;
     game.streak += 1;
     game.longestStreak = Math.max(game.longestStreak, game.streak);
+    game.consecutiveMisses = 0;
   } else {
     game.streak = 0;
+    game.consecutiveMisses = (game.consecutiveMisses || 0) + 1;
   }
 
   const scored = scoreAnswer({ isCorrect, streakAfterAnswer: game.streak });
@@ -69,6 +74,7 @@ export function goToNextQuestion(game) {
   game.answered = false;
   game.selectedIndex = null;
   game.lastResult = null;
+  game.questionStartedAt = Date.now();
   return true;
 }
 

@@ -7,7 +7,7 @@ A phone-first trivia platform with four independent modules: DC Comics, Marvel, 
 - Category homepage with high scores and collection progress
 - Shared game engine for scoring, streaks, collections, and results
 - DC character reveals preserved from the original game
-- Marvel, Anime, and Video Games modules with live data and local fallback banks
+- Marvel, Anime, and Video Games modules with curated question banks and collectible artwork
 - Independent scores, statistics, and collections for each category
 - Installable Progressive Web App with offline fallback
 - Existing DC progress is migrated automatically
@@ -33,12 +33,10 @@ All asset paths are relative, so the app works from a project URL such as `https
 ## Data sources
 
 - DC and Marvel character data: [Superhero API](https://akabab.github.io/superhero-api/api/all.json)
-- Anime metadata: [Jikan API](https://api.jikan.moe/v4/top/anime)
-- Video game questions: [Open Trivia Database](https://opentdb.com/api.php?amount=20&category=15&type=multiple)
+- Anime character artwork: [AniList](https://anilist.co)
+- Video game artwork: Wikimedia Commons and Wikipedia, with local collectible images
 
-No API keys are required. IGDB is not enabled in this release and would need a serverless proxy later.
-
-Each new module includes a local fallback bank of more than 20 verified questions so a full round can still be played if an API is unavailable.
+No API keys are required. Each module uses a curated local question bank with Easy, Medium, and Hard difficulties.
 
 ## Scoring
 

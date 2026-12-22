@@ -15,6 +15,7 @@ import {
   isGameComplete,
   summarizeGame,
 } from "./game-engine.js";
+import { identifyMisclassified, nextApproachableQuestion } from "./difficulty.js";
 import { isModuleId, loadModule, MODULE_META, MODULE_ORDER } from "./registry.js";
 import { navigate, parseRoute, startRouter } from "./router.js";
 import { collectionProgress, overallStats, recordGame } from "./statistics.js";
@@ -26,8 +27,12 @@ import {
   getStats,
   migrateLegacyDcData,
   getLastSummary,
+  getQuestionPerformance,
+  recordQuestionPerformance,
+  rememberQuestionIds,
   saveActiveGame,
   saveLastSummary,
+  saveQuestionReview,
   setCollectionTotal,
   setLastCategory,
   setSettings,
@@ -246,6 +251,7 @@ function renderQuestion() {
     els.answers.appendChild(button);
   });
   currentModule?.preload?.(question);
+  game.questionStartedAt = Date.now();
   persistGame();
 }
 
@@ -294,6 +300,11 @@ function showFeedback(result) {
 function handleAnswer(index) {
   if (!game || game.answered) return;
   const result = answerQuestion(game, index);
+  const question = currentQuestion(game);
+  recordQuestionPerformance(currentModuleId, question.key, {
+    correct: result.isCorrect,
+    responseMs: Date.now() - (game.questionStartedAt || Date.now()),
+  });
   if (result.isCorrect && result.rewardId) {
     const unlocked = unlockItem(currentModuleId, result.rewardId);
     if (unlocked.isNew) game.newlyUnlocked.push(result.rewardId);
@@ -361,19 +372,29 @@ async function startGame() {
   els.setupStatus.hidden = false;
   els.setupStatus.textContent = "Building your round…";
   try {
-    const questions = await currentModule.generateQuiz({
+    const quiz = await currentModule.generateQuiz({
       difficulty: settings.difficulty,
       count: settings.questionCount,
     });
+    const questions = Array.isArray(quiz) ? quiz : quiz?.questions;
+    const reserve = Array.isArray(quiz?.reserve) ? quiz.reserve : [];
     if (!Array.isArray(questions) || questions.length < settings.questionCount) {
       throw new Error("The quiz could not be generated.");
     }
     game = createGame({
       moduleId: currentModuleId,
       questions,
+      reserve,
       difficulty: settings.difficulty,
       questionCount: settings.questionCount,
     });
+    rememberQuestionIds(currentModuleId, questions.map((question) => question.key));
+    if (currentModule.getQuestionBank) {
+      saveQuestionReview(
+        currentModuleId,
+        identifyMisclassified(getQuestionPerformance(currentModuleId), currentModule.getQuestionBank())
+      );
+    }
     persistGame();
     navigate({ name: "play", moduleId: currentModuleId });
   } catch (error) {
@@ -551,6 +572,11 @@ els.nextBtn.addEventListener("click", () => {
     return;
   }
   if (goToNextQuestion(game)) {
+    if (game.difficulty === "easy" && game.consecutiveMisses >= 2) {
+      const replacement = nextApproachableQuestion(game);
+      if (replacement) game.questions[game.index] = replacement;
+      game.consecutiveMisses = 0;
+    }
     persistGame();
     els.sheet.hidden = true;
     renderQuestion();

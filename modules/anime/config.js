@@ -1,5 +1,6 @@
-import { animeFallbackRewards, loadAnimeCatalog } from "./data.js";
-import { generateAnimeQuiz } from "./questions.js";
+import { ANIME_BANK } from "../../data/anime/bank.js";
+import { buildCuratedQuiz } from "../../js/curated-quiz.js";
+import { animeCharacterCatalog, loadAnimeCatalog, migrateAnimeCollection, resolveAnimeRewardId } from "./data.js";
 
 let catalog = [];
 let collection = [];
@@ -10,32 +11,38 @@ const animeModule = {
   shortName: "Anime",
   theme: "anime",
   accent: "#A855F7",
-  attribution: "Anime metadata from the Jikan API, with a local verified fallback bank.",
+  attribution: "Anime character artwork from AniList, with a local verified question bank.",
   setupHelp: {
-    easy: "Popular titles, studios, and well-known release years.",
-    medium: "Studios, sources, genres, and production history.",
-    hard: "Episode counts, directors, and more specific production facts.",
+    easy: "Famous series, well-known characters, and mainstream anime basics.",
+    medium: "Regular-fan knowledge of popular series, studios, and characters.",
+    hard: "Deeper series history, creators, and specialist anime details.",
   },
   filters: [
     { id: "all", label: "All" },
-    { id: "anime", label: "Titles" },
-    { id: "badge", label: "Badges" },
+    { id: "character", label: "Characters" },
   ],
   async load() {
-    catalog = await loadAnimeCatalog();
-    collection = [...catalog, ...animeFallbackRewards()];
+    migrateAnimeCollection();
+    collection = animeCharacterCatalog();
+    loadAnimeCatalog().then((items) => {
+      catalog = items;
+    }).catch(() => {});
     return collection;
   },
   async generateQuiz({ difficulty, count }) {
-    return generateAnimeQuiz(catalog, { difficulty, count });
+    return buildCuratedQuiz("anime", ANIME_BANK, { difficulty, count });
+  },
+  getQuestionBank() {
+    return ANIME_BANK;
   },
   getCollectionItems() {
     return collection;
   },
   getItem(id) {
-    return collection.find((item) => String(item.id) === String(id)) || null;
+    const resolved = resolveAnimeRewardId(id);
+    return collection.find((item) => String(item.id) === String(resolved) || String(item.id) === String(id)) || null;
   },
-  revealKind: "collectible",
+  revealKind: "character",
 };
 
 export default animeModule;

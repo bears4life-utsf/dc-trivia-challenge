@@ -1,7 +1,7 @@
+import { DC_BANK } from "../../data/dc/bank.js";
 import { DC_FALLBACK } from "../../data/dc/fallback.js";
-import { selectFallbackQuestions } from "../../js/question-engine.js";
+import { buildCuratedQuiz } from "../../js/curated-quiz.js";
 import { bindCharacterImage, loadCharacters, preloadCharacterImage } from "./data.js";
-import { generateQuiz } from "./questions.js";
 
 let roster = [];
 
@@ -47,9 +47,9 @@ const dcModule = {
   accent: "#1877F2",
   attribution: "Character data from the Superhero API.",
   setupHelp: {
-    easy: "Well-known characters, secret identities, and recognizable facts.",
-    medium: "A broader roster with birthplaces, aliases, affiliations, and origins.",
-    hard: "Lesser-known characters, first appearances, and database ratings.",
+    easy: "Famous heroes, cities, and mainstream DC facts casual fans know.",
+    medium: "Regular-fan knowledge of DC heroes, villains, teams, and stories.",
+    hard: "Dedicated-fan details such as first appearances, creators, and events.",
   },
   filters: [
     { id: "all", label: "All" },
@@ -65,17 +65,13 @@ const dcModule = {
     return roster;
   },
   async generateQuiz({ difficulty, count, questionCount }) {
-    const total = Number(count || questionCount);
-    if (roster.length >= 20 && roster[0]?.powerstats) {
-      const questions = generateQuiz(roster, { difficulty, count: total });
-      return questions.map((question) => ({
-        ...question,
-        rewardId: String(question.characterId),
-      }));
-    }
-    const fallback = selectFallbackQuestions(DC_FALLBACK, { difficulty, count: total });
-    if (fallback.length < total) throw new Error("DC questions are unavailable.");
-    return fallback;
+    return buildCuratedQuiz("dc", DC_BANK, {
+      difficulty,
+      count: Number(count || questionCount),
+    });
+  },
+  getQuestionBank() {
+    return DC_BANK;
   },
   getCollectionItems() {
     return roster;

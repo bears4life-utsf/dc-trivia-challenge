@@ -1,5 +1,5 @@
-import { ANIME_FALLBACK } from "../../data/anime/fallback.js";
-import { getCache, setCache } from "../../js/storage.js";
+import { ANIME_CHARACTERS, ANIME_LEGACY_REWARDS } from "../../data/anime/characters.js";
+import { getCache, getCollection, setCache, unlockItem } from "../../js/storage.js";
 import { fetchJson, sleep } from "../../js/utils.js";
 
 const CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 12;
@@ -25,6 +25,25 @@ function normalizeAnime(raw) {
     kind: "anime",
     alignmentLabel: "Anime",
   };
+}
+
+export function animeCharacterCatalog() {
+  return ANIME_CHARACTERS.map((item) => ({ ...item }));
+}
+
+export function migrateAnimeCollection() {
+  const unlocked = getCollection("anime");
+  unlocked.forEach((id) => {
+    const mapped = ANIME_LEGACY_REWARDS[id];
+    if (mapped) unlockItem("anime", mapped);
+  });
+}
+
+export function resolveAnimeRewardId(rewardId) {
+  const id = String(rewardId || "");
+  if (ANIME_CHARACTERS.some((item) => item.id === id)) return id;
+  if (ANIME_LEGACY_REWARDS[id]) return ANIME_LEGACY_REWARDS[id];
+  return ANIME_CHARACTERS[0]?.id || id;
 }
 
 export async function loadAnimeCatalog() {
@@ -54,19 +73,5 @@ export async function loadAnimeCatalog() {
 }
 
 export function animeFallbackRewards() {
-  const seen = new Map();
-  ANIME_FALLBACK.forEach((entry) => {
-    if (!seen.has(entry.rewardId)) {
-      seen.set(entry.rewardId, {
-        id: entry.rewardId,
-        displayName: entry.rewardId.replace(/^anime-/, "").replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-        kind: "badge",
-        alignmentLabel: "Collectible",
-        image: `assets/rewards/anime-badge.svg`,
-        images: { lg: "assets/rewards/anime-badge.svg", md: "assets/rewards/anime-badge.svg", sm: "assets/rewards/anime-badge.svg" },
-        fact: entry.fact,
-      });
-    }
-  });
-  return [...seen.values()];
+  return animeCharacterCatalog();
 }

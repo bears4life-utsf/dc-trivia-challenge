@@ -1,3 +1,4 @@
+import { GAMING_CATALOG } from "../../data/gaming/catalog.js";
 import { GAMING_FALLBACK } from "../../data/gaming/fallback.js";
 import { getCache, setCache } from "../../js/storage.js";
 import { fetchJson } from "../../js/utils.js";
@@ -37,51 +38,7 @@ export async function loadOpenTdbQuestions(difficulty) {
 }
 
 export function gamingRewards() {
-  const rewards = [
-    ["game-mario", "Mario Kart Trophy"],
-    ["game-pacman", "Arcade Cabinet"],
-    ["game-sonic", "Speed Badge"],
-    ["game-zelda", "Hyrule Crest"],
-    ["game-tetris", "Block Master"],
-    ["game-playstation", "Console Pioneer"],
-    ["game-halo", "Spartan Badge"],
-    ["game-minecraft", "Block Builder"],
-    ["game-pokemon", "Trainer Badge"],
-    ["game-switch", "Hybrid Console"],
-    ["game-invaders", "Arcade Ace"],
-    ["game-gameboy", "Handheld Hero"],
-    ["game-tlou", "Survivor Badge"],
-    ["game-sf2", "Fighting Champ"],
-    ["game-dk", "Jungle Barrel"],
-    ["game-wii", "Motion Master"],
-    ["game-ff", "Crystal Quest"],
-    ["game-badge-1", "Pixel Star"],
-    ["game-badge-2", "Combo King"],
-    ["game-badge-3", "High Score"],
-    ["game-badge-4", "Continue Token"],
-    ["game-badge-5", "Boss Clear"],
-    ["game-badge-6", "Secret Level"],
-    ["game-badge-7", "Speedrun"],
-    ["game-badge-8", "Co-op Clear"],
-    ["game-badge-9", "New Game Plus"],
-    ["game-badge-10", "Platinum Run"],
-    ["game-badge-11", "Arcade Night"],
-    ["game-badge-12", "Final Stage"],
-  ];
-
-  return rewards.map(([id, name]) => ({
-    id,
-    displayName: name,
-    kind: "trophy",
-    alignmentLabel: "Trophy",
-    image: "assets/rewards/gaming-trophy.svg",
-    images: {
-      lg: "assets/rewards/gaming-trophy.svg",
-      md: "assets/rewards/gaming-trophy.svg",
-      sm: "assets/rewards/gaming-trophy.svg",
-    },
-    fact: "Unlocked by answering a video game trivia question correctly.",
-  }));
+  return GAMING_CATALOG.map((item) => ({ ...item }));
 }
 
 export function gamingFallbackCount() {

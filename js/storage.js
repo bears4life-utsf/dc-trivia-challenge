@@ -188,6 +188,47 @@ export function getLastSummary() {
   }
 }
 
+export function getQuestionPerformance(moduleId) {
+  const stored = readJson(key(moduleId, "questionPerformance"), {});
+  return stored && typeof stored === "object" ? stored : {};
+}
+
+export function recordQuestionPerformance(moduleId, questionId, { correct, responseMs }) {
+  if (!questionId) return getQuestionPerformance(moduleId);
+  const performance = getQuestionPerformance(moduleId);
+  const current = performance[questionId] || {
+    presented: 0,
+    correct: 0,
+    totalResponseMs: 0,
+  };
+  current.presented += 1;
+  if (correct) current.correct += 1;
+  current.totalResponseMs += Math.max(0, Number(responseMs) || 0);
+  current.accuracy = current.presented ? current.correct / current.presented : 0;
+  current.averageResponseMs = current.presented ? Math.round(current.totalResponseMs / current.presented) : 0;
+  performance[questionId] = current;
+  writeJson(key(moduleId, "questionPerformance"), performance);
+  return performance;
+}
+
+export function getRecentQuestionIds(moduleId) {
+  const stored = readJson(key(moduleId, "recentQuestions"), []);
+  return Array.isArray(stored) ? stored.map(String) : [];
+}
+
+export function rememberQuestionIds(moduleId, questionIds) {
+  const next = [...questionIds.map(String), ...getRecentQuestionIds(moduleId)];
+  const unique = [];
+  next.forEach((id) => {
+    if (!unique.includes(id)) unique.push(id);
+  });
+  writeJson(key(moduleId, "recentQuestions"), unique.slice(0, 60));
+}
+
+export function saveQuestionReview(moduleId, review) {
+  writeJson(key(moduleId, "questionReview"), Array.isArray(review) ? review : []);
+}
+
 export function setLastCategory(moduleId) {
   localStorage.setItem(globalKey("lastCategory"), moduleId);
 }

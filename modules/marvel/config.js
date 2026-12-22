@@ -1,6 +1,7 @@
+import { MARVEL_BANK } from "../../data/marvel/bank.js";
 import { MARVEL_FALLBACK } from "../../data/marvel/fallback.js";
+import { buildCuratedQuiz } from "../../js/curated-quiz.js";
 import { loadMarvelCharacters } from "./data.js";
-import { generateMarvelQuiz } from "./questions.js";
 
 let roster = [];
 
@@ -83,9 +84,9 @@ const marvelModule = {
   accent: "#ED1D24",
   attribution: "Character data from the Superhero API. Publication trivia is original and locally verified.",
   setupHelp: {
-    easy: "Famous heroes, secret identities, and well-known Marvel names.",
-    medium: "A wider roster plus comic debuts, creators, and adaptations.",
-    hard: "First appearances, publication history, and deeper Marvel facts.",
+    easy: "Famous heroes, movies, and mainstream Marvel facts casual fans know.",
+    medium: "Regular-fan knowledge of Marvel teams, characters, and stories.",
+    hard: "Dedicated-fan details such as first appearances, creators, and events.",
   },
   filters: [
     { id: "all", label: "All" },
@@ -101,8 +102,10 @@ const marvelModule = {
     return roster;
   },
   async generateQuiz({ difficulty, count }) {
-    const characters = roster.filter((item) => item.kind === "character");
-    return generateMarvelQuiz(characters, { difficulty, count });
+    return buildCuratedQuiz("marvel", MARVEL_BANK, { difficulty, count });
+  },
+  getQuestionBank() {
+    return MARVEL_BANK;
   },
   getCollectionItems() {
     return roster;
