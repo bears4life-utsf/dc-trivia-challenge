@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080D18">
+  <meta name="description" content="DC Trivia Challenge — a comic-book trivia game powered by the Superhero API.">
+  <title>DC Trivia Challenge</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <button class="brand" id="home-btn" type="button" aria-label="Return to home">
+      <span class="logo-mark" aria-hidden="true">DC</span>
+      <span class="logo-copy">
+        <span class="logo-kicker">Trivia</span>
+        <span class="logo-title">Challenge</span>
+      </span>
+    </button>
+    <nav class="topbar-nav" aria-label="Primary">
+      <button class="nav-btn" id="nav-collection" type="button">My Collection</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <section class="screen is-active" id="screen-loading" aria-live="polite">
+      <div class="panel loading-panel">
+        <div class="spinner" aria-hidden="true"></div>
+        <h1>Assembling the roster</h1>
+        <p>Loading DC character data from the Superhero API…</p>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-error" hidden>
+      <div class="panel error-panel">
+        <p class="eyebrow">Connection issue</p>
+        <h1>Could not load characters</h1>
+        <p id="error-message">The Superhero API could not be reached. Check your connection and try again.</p>
+        <button class="btn btn-primary" id="retry-btn" type="button">Retry</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-home" hidden>
+      <div class="hero-panel">
+        <div class="hero-copy">
+          <p class="eyebrow">Open-source Superhero API</p>
+          <h1 class="game-logo">
+            <span>DC</span>
+            <span>Trivia</span>
+            <span>Challenge</span>
+          </h1>
+          <p class="lede">Test your knowledge of DC heroes and villains. Every correct answer unlocks a collectible character card built from real API data.</p>
+        </div>
+
+        <div class="setup-card">
+          <div class="highscore-chip" id="home-highscore">
+            <span>Personal best</span>
+            <strong>0</strong>
+          </div>
+
+          <fieldset class="choice-group">
+            <legend>Difficulty</legend>
+            <div class="choice-row" role="radiogroup" aria-label="Difficulty">
+              <label class="choice">
+                <input type="radio" name="difficulty" value="easy" checked>
+                <span>Easy</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="difficulty" value="medium">
+                <span>Medium</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="difficulty" value="hard">
+                <span>Hard</span>
+              </label>
+            </div>
+            <p class="choice-help" id="difficulty-help">Well-known characters, secret identities, and recognizable facts.</p>
+          </fieldset>
+
+          <fieldset class="choice-group">
+            <legend>Questions</legend>
+            <div class="choice-row" role="radiogroup" aria-label="Number of questions">
+              <label class="choice">
+                <input type="radio" name="questionCount" value="5" checked>
+                <span>5</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="questionCount" value="10">
+                <span>10</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="questionCount" value="20">
+                <span>20</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button class="btn btn-primary btn-xl" id="start-btn" type="button">Start Game</button>
+          <button class="btn btn-ghost" id="home-collection-btn" type="button">View My Collection</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-game" hidden>
+      <div class="game-hud">
+        <div class="hud-stat">
+          <span>Question</span>
+          <strong id="hud-question">1 / 5</strong>
+        </div>
+        <div class="hud-stat">
+          <span>Score</span>
+          <strong id="hud-score">0</strong>
+        </div>
+        <div class="hud-stat">
+          <span>Streak</span>
+          <strong id="hud-streak">0</strong>
+        </div>
+      </div>
+
+      <div class="progress" aria-hidden="true">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <p class="sr-only" id="progress-label">Question 1 of 5</p>
+
+      <article class="question-card">
+        <p class="eyebrow" id="question-kicker">Easy round</p>
+        <h2 id="question-text">Question text</h2>
+        <div class="answers" id="answers" role="group" aria-labelledby="question-text"></div>
+      </article>
+
+      <section class="result-panel" id="result-panel" hidden aria-live="polite">
+        <div class="result-banner" id="result-banner">
+          <p class="result-status" id="result-status">CORRECT!</p>
+          <p class="result-points" id="result-points">+100</p>
+        </div>
+        <p class="result-explain" id="result-explain"></p>
+
+        <article class="trading-card" id="trading-card" hidden>
+          <div class="trading-card-inner">
+            <div class="trading-art">
+              <img id="reveal-image" alt="">
+              <div class="image-fallback" id="reveal-fallback" hidden>Artwork unavailable</div>
+            </div>
+            <div class="trading-meta">
+              <p class="card-kicker" id="reveal-alignment">Hero</p>
+              <h3 id="reveal-name">Character</h3>
+              <p class="card-realname" id="reveal-realname"></p>
+              <div class="stat-list" id="reveal-stats"></div>
+              <p class="card-fact" id="reveal-fact"></p>
+            </div>
+          </div>
+        </article>
+
+        <button class="btn btn-primary btn-xl" id="next-btn" type="button">Next Question</button>
+      </section>
+    </section>
+
+    <section class="screen" id="screen-end" hidden>
+      <div class="panel end-panel">
+        <p class="eyebrow">Round complete</p>
+        <h1>Final results</h1>
+        <div class="results-grid">
+          <div class="result-stat">
+            <span>Final score</span>
+            <strong id="end-score">0</strong>
+          </div>
+          <div class="result-stat">
+            <span>Correct answers</span>
+            <strong id="end-correct">0 / 0</strong>
+          </div>
+          <div class="result-stat">
+            <span>Accuracy</span>
+            <strong id="end-accuracy">0%</strong>
+          </div>
+          <div class="result-stat">
+            <span>Longest streak</span>
+            <strong id="end-streak">0</strong>
+          </div>
+          <div class="result-stat">
+            <span>Personal best</span>
+            <strong id="end-best">0</strong>
+          </div>
+        </div>
+
+        <div class="unlock-gallery-wrap">
+          <h2>Characters unlocked this round</h2>
+          <div class="unlock-gallery" id="end-gallery"></div>
+          <p class="empty-note" id="end-gallery-empty" hidden>No characters unlocked this round. Answer correctly to reveal collectible cards.</p>
+        </div>
+
+        <div class="end-actions">
+          <button class="btn btn-primary" id="play-again-btn" type="button">Play Again</button>
+          <button class="btn btn-secondary" id="share-btn" type="button">Share Results</button>
+          <button class="btn btn-ghost" id="end-home-btn" type="button">Return Home</button>
+        </div>
+        <p class="share-status" id="share-status" hidden></p>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-collection" hidden>
+      <div class="collection-header">
+        <div>
+          <p class="eyebrow">Permanent unlocks</p>
+          <h1>My Collection</h1>
+        </div>
+        <div class="collection-meter">
+          <strong id="collection-count">0 / 0</strong>
+          <span id="collection-percent">0% complete</span>
+        </div>
+      </div>
+
+      <div class="collection-toolbar">
+        <label class="search-field">
+          <span class="sr-only">Search collection</span>
+          <input id="collection-search" type="search" placeholder="Search unlocked characters" autocomplete="off">
+        </label>
+        <div class="filter-row" role="group" aria-label="Collection filters">
+          <button class="filter-btn is-active" type="button" data-filter="all">All Characters</button>
+          <button class="filter-btn" type="button" data-filter="good">Heroes</button>
+          <button class="filter-btn" type="button" data-filter="bad">Villains</button>
+        </div>
+      </div>
+
+      <div class="collection-grid" id="collection-grid"></div>
+      <p class="empty-note" id="collection-empty" hidden>No characters match this search.</p>
+    </section>
+  </main>
+
+  <div class="modal" id="profile-modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-name">
+      <button class="modal-close" id="profile-close" type="button" aria-label="Close profile">×</button>
+      <div class="profile-layout">
+        <div class="profile-art">
+          <img id="profile-image" alt="">
+          <div class="image-fallback" id="profile-fallback" hidden>Artwork unavailable</div>
+        </div>
+        <div class="profile-body">
+          <p class="card-kicker" id="profile-alignment">Hero</p>
+          <h2 id="profile-name">Character</h2>
+          <p class="card-realname" id="profile-realname"></p>
+          <dl class="bio-list" id="profile-bio"></dl>
+          <div class="stat-list" id="profile-stats"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
